@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="瀏覽器內 Git：clone／commit／push／pull。PAT 走 SecretStore；.git 進沙盒樹。"
+    />
+    <meta
+      name="sam:capabilities"
+      content="sandbox:create, sandbox:edit, secrets:get"
+    />
+    <title>Git 客戶端</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "isomorphic-git": "https://esm.sh/isomorphic-git@1.40.4",
+          "isomorphic-git/http/web": "https://esm.sh/isomorphic-git@1.40.4/http/web"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <strong>Git</strong>
+          <span id="target-label" class="muted" title="目前操作的沙盒">未選沙盒</span>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-refresh" class="ghost">重新整理</button>
+        </div>
+      </header>
+
+      <p id="status" class="status" role="status"></p>
+      <p id="host-hint" class="hint" hidden></p>
+
+      <section class="panel" aria-label="目標沙盒">
+        <h2>目標沙盒</h2>
+        <div class="row">
+          <label class="grow">
+            <span class="sr-only">已授權沙盒</span>
+            <select id="target-select" aria-label="選擇目標沙盒">
+              <option value="">（選擇或從遠端 clone）</option>
+            </select>
+          </label>
+          <button type="button" id="btn-use-target" class="ghost">使用</button>
+        </div>
+        <p class="fine">
+          納管<strong>既有</strong>沙盒需明示 grant（對口
+          <code>grantSandboxAccess</code>，或將本 SAM 掛成 Tool）。從遠端
+          clone 新建會自動 grant。
+        </p>
+      </section>
+
+      <section class="panel" aria-label="從遠端 clone">
+        <h2>Clone 成新沙盒</h2>
+        <label>
+          Repo URL
+          <input
+            id="clone-url"
+            type="url"
+            placeholder="https://github.com/owner/repo.git"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+        <div class="row">
+          <label class="grow">
+            沙盒名稱
+            <input id="clone-name" type="text" placeholder="自動取 repo 名" autocomplete="off" />
+          </label>
+          <label class="check">
+            <input id="clone-shallow" type="checkbox" checked />
+            shallow
+          </label>
+        </div>
+        <div class="row">
+          <label class="grow">
+            PAT 密鑰名
+            <select id="secret-select" aria-label="SecretStore PAT">
+              <option value="">（公開 repo 可留空）</option>
+            </select>
+          </label>
+          <button type="button" id="btn-clone" class="primary">Clone</button>
+        </div>
+        <p class="fine">
+          密鑰請先在遊樂場密鑰庫建立（建議名 <code>GITHUB_PAT</code>／
+          <code>GITLAB_PAT</code>）並 unlock。瀏覽器直連 forge（CORS）；失敗時見狀態列說明，不走站內
+          proxy。
+        </p>
+      </section>
+
+      <section class="panel" aria-label="倉庫操作">
+        <h2>倉庫</h2>
+        <div class="row wrap">
+          <button type="button" id="btn-init" class="ghost">init</button>
+          <button type="button" id="btn-status" class="ghost">status</button>
+          <button type="button" id="btn-log" class="ghost">log</button>
+          <button type="button" id="btn-pull" class="ghost">pull</button>
+          <button type="button" id="btn-push" class="ghost">push</button>
+        </div>
+        <div class="row">
+          <label class="grow">
+            remote URL
+            <input id="remote-url" type="url" placeholder="origin URL" autocomplete="off" spellcheck="false" />
+          </label>
+          <button type="button" id="btn-set-remote" class="ghost">設 origin</button>
+        </div>
+        <label>
+          commit message
+          <input id="commit-msg" type="text" placeholder="Update" autocomplete="off" />
+        </label>
+        <div class="row">
+          <button type="button" id="btn-commit" class="primary">add all + commit</button>
+        </div>
+        <pre id="out" class="out" aria-live="polite"></pre>
+      </section>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
